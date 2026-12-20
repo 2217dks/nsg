@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>Neutron Space Game</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; }
+      #unity-canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+      #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+                 color: #9cf; font: 14px/1.4 system-ui, sans-serif; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">Loading...</div>
+    <script src="Build/Web3.loader.js"></script>
+    <script>
+      // The canvas fills the window, so there is no browser fullscreen mode and no fullscreen
+      // button: browsers cannot let a page intercept Esc to leave fullscreen, which made Esc
+      // exit fullscreen instead of opening the in-game menu.
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.getElementById("loading");
+      canvas.addEventListener("click", () => canvas.focus());
+
+      createUnityInstance(canvas, {
+        dataUrl: "Build/Web3.data.gz",
+        frameworkUrl: "Build/Web3.framework.js.gz",
+        codeUrl: "Build/Web3.wasm.gz",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "SpaceGame",
+        productVersion: "0.1.0",
+        autoSyncPersistentDataPath: true,
+        showBanner: (msg, type) => { if (type === "error") loading.textContent = msg; }
+      }, (p) => { loading.textContent = "Loading... " + Math.round(p * 100) + "%"; })
+        .then(() => { loading.remove(); canvas.focus(); })
+        .catch((m) => { loading.textContent = m; });
+    </script>
+  </body>
+</html>
